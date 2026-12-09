@@ -6,7 +6,7 @@
     服务化之后，一个请求会横跨 recall → rerank → LLM 三段，出问题时既没有
     级别、也没法把同一请求的几行输出串起来。
 
-    S1 先解决两件事：
+    这里解决两件事：
       1. `setup_logging()`：一次配置 root handler（格式里带 trace_id）；
          重复调用不会叠加 handler（测试里会反复调）。
       2. `new_trace_id()`：每次请求生成一个短 id 放进 ContextVar，格式过滤器

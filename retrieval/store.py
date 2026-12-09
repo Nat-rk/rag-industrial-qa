@@ -76,7 +76,7 @@ def _docstore_metadata(path: Path) -> dict[str, dict]:
 def load_parents(*, parents_path: Path, docstore_path: Path) -> dict[str, Parent]:
     """读 278 个父块；file_name 从 docstore 补。
 
-    S3 起路径必填：调用方（pipeline / Engine / 评测）都从 Settings 拿到路径再显式传，
+    路径必填：调用方（pipeline / Engine / 评测）都从 Settings 拿到路径再显式传，
     组件自己不再 import config 兜底。
     """
     meta = _docstore_metadata(docstore_path)

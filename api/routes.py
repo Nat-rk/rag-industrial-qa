@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """HTTP 路由：只有三个接口，不增加 /search、/chat、/stream。
 
-线程模型（阶段 4 核实过）：
+线程模型：
 
 * `/ask` 是同步 `def`。FastAPI（starlette `run_in_threadpool`）把它丢进 anyio
   工作线程执行，`engine.ask()` 跑 20–60 秒也只占一个线程，不阻塞事件循环。

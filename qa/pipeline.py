@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
-"""一次问答的完整编排（S2 从 main.py 抽出来的）。
+"""一次问答的完整编排。
 
 为什么单独一个文件：
-    S1 之后配置已经是对象（Settings），但"编排"还住在 `main.py` 里，
-    而 `main.py` 同时是命令行入口——服务化时（S3）不能 import 一个带
-    `sys.argv` 解析的模块。把 8 步流程搬到 qa/pipeline.py，CLI 只留
-    "解析参数 + 调用 + 打印"，HTTP 层将来也只需要调用同一个函数。
+    编排要同时被命令行和 HTTP 两种入口调用，而 `main.py` 带着 `sys.argv`
+    解析，不适合被服务层 import。把 8 步流程放在这里，CLI 只留"解析参数
+    + 调用 + 打印"，HTTP 层也调用同一个函数。
 
 定位：**无状态的业务流程编排函数**（不是纯函数）。
     * 输入：question、Settings、可选依赖（retriever / parents / units）。

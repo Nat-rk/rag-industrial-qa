@@ -2,10 +2,10 @@
 """Settings 的离线测试：环境变量解析、校验、不可变性、历史默认值。
 
 这里验证的是「配置层本身」：
-  · 默认值必须和 S1 之前的 config.py 完全一致（否则 95 项测试与历史评测都会漂移）；
+  · 默认值必须和历史上的 config.py 完全一致（否则测试与历史评测都会漂移）；
   · 非法输入必须在构造时就抛 ConfigError，而不是等到请求时才炸；
   · Settings 不可变，换模式/换目录要返回新对象。
-S3 起 config.py 已删除，默认值只写在 settings.py 一处，所以这里直接断言数字。
+config.py 已删除后，默认值只写在 settings.py 一处，所以这里直接断言数字。
 """
 from __future__ import annotations
 

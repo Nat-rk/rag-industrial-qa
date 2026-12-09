@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S3：真实触发一次 Rerank 失败，验证降级行为（不花 rerank 的钱）。
+"""真实触发一次 Rerank 失败，验证降级行为（不花 rerank 的钱）。
 
 做法：把 `retrieval.reranker` 里的 `requests` 临时换成一个"假 shim"，
 让它按预设方式失败（连接异常 / 超时 / 500 / 429 额度 / 200 但响应为空），
@@ -131,8 +131,8 @@ def check(result: dict, candidates: list, parents: dict) -> dict:
 
 
 def main() -> None:
-    # 输出目录原先由 config 在 import 时创建；S2 起由各入口自己负责。
-    # S2 收尾：入口自己建 Settings，不再读 config 的全局变量。
+    # 输出目录原先由 config 在 import 时创建，现在由入口自己负责。
+    # 入口自己建 Settings，不再读全局配置变量。
     s = Settings.from_env()
     s.out_dir.mkdir(parents=True, exist_ok=True)
     ap = argparse.ArgumentParser()

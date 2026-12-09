@@ -12,7 +12,7 @@ bm25s==0.3.11                        # BM25 倒排实现；STOPWORDS_EN 也来�
 # --- HTTP ---
 requests==2.34.2                     # rerank / LLM 的 REST 调用
 
-# --- HTTP 服务（S4） ---
+# --- HTTP 服务 ---
 fastapi==0.140.9                     # 路由、请求校验、生命周期
 uvicorn==0.51.0                      # ASGI 服务器（启动命令见 README）
 httpx==0.28.1                        # 仅供 tests/ 的 TestClient 使用，运行服务不需要

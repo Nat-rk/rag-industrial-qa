@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""S4 接口测试。
+"""接口测试：应用生命周期（lifespan）。
 
-当前只覆盖阶段 2 的应用生命周期（A 组）；请求/响应、异常映射、并发测试会在
-后续阶段追加到本文件。
+本文件覆盖应用生命周期（A 组）；请求/响应、异常映射、并发等行为测试在
+`tests/test_api_routes.py`。
 
 Mock 边界（重要）：
     * 这里的 Engine 是 `FakeEngine`，**不是**真实 RagEngine；
     * `api_key()` 被 patch 成返回假 key，所以**不需要** ZHIPU_API_KEY；
     * 不调用真实 LLM、不读真实数据、不连 Chroma；
-    * 真实链路由阶段 6 的 HTTP 冒烟单独验证（会明确标注）。
+    * 真实链路由一次性的 HTTP 冒烟单独验证（见 README §7）。
 """
 from __future__ import annotations
 

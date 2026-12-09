@@ -5,7 +5,7 @@
   1. 缺 key 不再抛 `SystemExit`（它继承 BaseException，`except Exception` 接不住），
      而是抛 `ConfigError`——CLI 可以打日志后退出 2，将来 FastAPI 可以映射 503。
   2. `RerankError` / `LLMError` 都挂在 `RagError` 下，且**仍然是 RuntimeError 子类**，
-     这样旧代码里 `except RuntimeError` 的行为不变（S1 不改变已有语义）。
+     这样旧代码里 except RuntimeError 的行为不变（不改变已有语义）。
 """
 from __future__ import annotations
 

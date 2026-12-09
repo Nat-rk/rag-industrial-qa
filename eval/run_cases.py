@@ -137,8 +137,8 @@ def summarize(rows: list[dict]) -> None:
 
 
 def main() -> None:
-    # 输出目录原先由 config 在 import 时创建；S2 起由各入口自己负责。
-    # S2 收尾：评测入口用自己的 Settings，不再读 config 的全局变量。
+    # 输出目录原先由 config 在 import 时创建，现在由入口自己负责。
+    # 入口自己建 Settings，不再读全局配置变量。
     s = Settings.from_env()
     s.out_dir.mkdir(parents=True, exist_ok=True)
     ap = argparse.ArgumentParser()

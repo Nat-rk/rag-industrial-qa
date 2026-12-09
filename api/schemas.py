@@ -114,7 +114,7 @@ class CitationOut(BaseModel):
     """答案里真正引用到的来源，由 `qa.citation.build_citations()` 生成。
 
     注意它**不是** `SourceOut`：`build_citations()` 只带 6 个字段，没有 `chars`。
-    S4 阶段六真机验收时就是因为把 citations 声明成 `list[SourceOut]`，
+    真机验收时就是因为把 citations 声明成 `list[SourceOut]`，
     导致 `POST /ask` 对真实结果抛 `ValidationError: citations.0.chars Field required`
     （FakeEngine 的测试数据随手带了 chars，所以单元测试没暴露）。
     """

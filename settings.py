@@ -11,7 +11,7 @@
       · 可以造多份（测试用临时目录、评测分别建 bm25 / hybrid 两个引擎）；
       · 不碰磁盘、不读全局状态，`from_env()` 是唯一的"环境变量入口"。
 
-    现状（S3 起）：`config.py` 已删除，`Settings` 是唯一的配置真源；所有组件
+    现状：没有模块级 `config.py`，`Settings` 是唯一的配置真源；所有组件
     通过参数接收需要的数值，不再 import 任何全局配置。密钥不在 Settings 里，
     由 `retrieval/store.py` 的 `api_key()` 单独读取（见该函数说明）。
 
@@ -148,8 +148,5 @@ class Settings:
         )
 
     def with_mode(self, mode: str) -> "Settings":
-        """换检索策略，其余参数不变（CLI 的位置参数 / 评测分模式跑题时用）。"""
+        """换检索策略，其余参数不变（需要同一份配置产出多个变体时用）。"""
         return replace(self, retrieval_mode=mode)
-
-    def with_data_dir(self, path: str | Path) -> "Settings":
-        return replace(self, data_dir=Path(path).expanduser().resolve())

@@ -6,14 +6,14 @@
     python main.py "..." hybrid        # 换 Hybrid 策略
     python main.py                     # 交互模式，输入问题回车
 
-流程（8 步，S2 起实际代码在 qa/pipeline.py，本文件只负责入口）：
+流程（8 步，实际代码在 qa/pipeline.py，本文件只负责入口）：
     1 选策略  2 召回句子  3 回填父块  4 rerank
     5 上下文  6 生成答案  7 整理引用  8 打印
 
 分工：
     main.py         解析 argv、建 Settings、配日志、打印、决定退出码（进程边界）
     qa/pipeline.py  真正的 8 步编排，接收显式 Settings，不读环境变量
-    settings.py     配置对象（唯一真源，S3 起 config.py 已删除）
+    settings.py     配置对象（唯一真源，没有模块级 config.py）
     api/            另一条入口：FastAPI 的 /ask 也走 qa/pipeline.py，不经过本文件
 """
 from __future__ import annotations
@@ -175,4 +175,4 @@ if __name__ == "__main__":
         sys.stderr.reconfigure(encoding="utf-8")   # 日志走 stderr，同样需要
     except Exception:
         pass
-    main(sys.argv)   #argv：完整的命令行参数列表。例如：['main.py', '--debug', '什么是RAG', 'hybrid']
+    main(sys.argv)

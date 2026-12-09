@@ -3,8 +3,7 @@
 
 这里用桩检索器 + patch 掉数据加载与 pipeline.build_retriever，验证的是
 **所有权与调用次数**，不是检索质量。真实链路（真实数据 + 真实检索器 + 真实
-LLM）没有常驻测试文件，按 S3 交付时的做法用一次性脚本手工跑，结果记在
-`project_docs/WORK_LOG.md` 的 S3 条目里。
+LLM）没有常驻测试文件，用一次性脚本手工跑（见 README §7 的验收说明）。
 """
 from __future__ import annotations
 
@@ -86,7 +85,7 @@ class TestInitialize(EngineTestCase):
     def test_constructor_does_not_touch_disk(self):
         eng = self.make_engine()
         self.assertEqual(eng.state, NEW)
-        self.assertFalse(eng.initialized)
+        self.assertNotEqual(eng.state, READY)
         self.load_parents.assert_not_called()
         self.load_units.assert_not_called()
         self.build_retriever.assert_not_called()

@@ -30,7 +30,7 @@ class DenseRetriever:
         self._qvec_cache: dict[str, list[float]] = {}
         self._coll = None
         self._embed = None
-        # S3：把 client 也存下来，Engine 才能显式关闭它（以前是 _init 的局部变量）
+        # 把 client 存下来，Engine 才能显式关闭它（以前是 _init 的局部变量）
         self._client = None
         self._closed = False
 

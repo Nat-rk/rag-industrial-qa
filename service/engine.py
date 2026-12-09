@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """RagEngine：把"加载数据 + 构建检索器"从每次问答里拿出来，只做一次。
 
-为什么要有它（S3 的目标）：
-    S2 的 `pipeline.run()` 已经支持传入 parents/units/retriever 来复用资源，
+为什么要有它：
+    `pipeline.run()` 已经支持传入 parents/units/retriever 来复用资源，
     但没有任何对象"持有"它们——命令行每次启动都要重新读 312 ms 数据、重建
     4.9 s 的 BM25 索引。Engine 就是那个持有者：初始化一次，之后每次 ask 都
     复用同一批对象，仍然走同一条 `pipeline.run()`。
@@ -56,10 +56,6 @@ class RagEngine:
     @property
     def state(self) -> str:
         return self._state
-
-    @property
-    def initialized(self) -> bool:
-        return self._state == READY
 
     @property
     def parents(self):

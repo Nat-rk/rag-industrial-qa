@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """数据装载的错误处理（retrieval/store.py）。
 
-S2 收尾新增：数据文件缺失 / 权限不足 / JSON 截断，原本会冒出裸的
+数据文件缺失 / 权限不足 / JSON 截断，原本会冒出裸的
 `FileNotFoundError`、`PermissionError`、`JSONDecodeError`，命令行上是一屏 traceback。
 现在统一包成 `DataError`，消息里带**具体路径与操作**，并用 `from e` 保留原始异常。
 

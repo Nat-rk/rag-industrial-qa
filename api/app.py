@@ -11,7 +11,7 @@
     建 app 应该"便宜且无副作用"——测试里频繁 `create_app()` 不应该读 278 个父块、
     不应该连 Chroma。真正的资源准备放在 lifespan 启动阶段，一次做完。
 
-生命周期约定（与 S3 的 RagEngine 对齐）：
+生命周期约定：
     启动：engine_factory(settings) → api_key() 预检 → engine.initialize()
           → 存进 app.state.engine → 建 app.state.ask_lock
     关闭：engine.close() → app.state.engine = None
@@ -36,7 +36,7 @@ from settings import Settings
 
 log = logging.getLogger(__name__)
 
-#: 测试可以传自己的工厂；生产默认就是 S3 的 RagEngine。
+#: 测试可以传自己的工厂；生产默认就是 RagEngine。
 EngineFactory = Callable[[Settings], Any]
 
 
@@ -78,7 +78,7 @@ def create_app(settings: Settings, *,
         title="Industrial RAG QA",
         version="0.4.0",
         description=(
-            "单文档工业设备问答服务（S4 HTTP 接入层）。\n\n"
+            "单文档工业设备问答服务（HTTP 接入层）。\n\n"
             "运行约定：单进程、单 worker、单 Engine，问答请求串行执行；"
             "不面向公网暴露。"
         ),

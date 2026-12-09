@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S2 新增测试：pipeline 作为"无状态编排函数"的边界与契约。
+"""pipeline 作为"无状态编排函数"的边界与契约。
 
 这些测试关心的是：
     · 同一个 run() 在显式 Settings 下行为可预测（交付数量、策略、路径）；
@@ -171,7 +171,7 @@ class TestPipelineContract(unittest.TestCase):
         self.assertNotIn("dotenv", mods)
 
     def test_config_module_is_gone(self):
-        """S3 之后 config.py 已删除：配置只有 settings.py 一处真源。"""
+        """配置只有 settings.py 一处真源（没有模块级 config.py）。"""
         self.assertFalse((ROOT / "config.py").exists())
 
     def test_no_production_module_imports_config(self):

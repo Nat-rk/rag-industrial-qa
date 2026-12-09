@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""阶段 4：HTTP 接口的行为测试（路由层，不启动 lifespan）。
+"""HTTP 接口的行为测试（路由层，不启动 lifespan）。
 
 三种证据要分清：
 
@@ -10,7 +10,7 @@
 * **Mock**：本文件只在"约束扫描"里不涉及 mock；`tests/test_api.py` 用
   `mock.patch` 替换 engine_factory 与 api_key，属于生命周期测试。
 
-真正跑通"HTTP → Engine → 数据 → Chroma → LLM"的端到端冒烟已于 2026-11-22 阶段六手工执行
+真正跑通"HTTP → Engine → 数据 → Chroma → LLM"的端到端冒烟已于 2026-11-22 手工执行
 （Q04 有答案、N01 拒答），不在本文件内——避免每次跑测试都花钱。
 """
 from __future__ import annotations
@@ -423,7 +423,7 @@ class ConcurrencyTests(unittest.TestCase):
 
 
 class ConstraintTests(unittest.TestCase):
-    """把阶段 4 的约定变成断言，防止以后被无意破坏。"""
+    """把接口层的约定变成断言，防止以后被无意破坏。"""
 
     def test_only_store_reads_the_api_key(self) -> None:
         offenders = []
@@ -459,9 +459,9 @@ class ConstraintTests(unittest.TestCase):
 
 
 class SchemaShapeTests(unittest.TestCase):
-    """阶段 6 回归：响应模型必须能吃下 `pipeline.run()` 的真实返回形状。
+    """回归：响应模型必须能吃下 `pipeline.run()` 的真实返回形状。
 
-    背景：S4 阶段六真机验收时 `POST /ask` 返回 500，
+    背景：真机验收时 `POST /ask` 返回 500，
     `pydantic_core.ValidationError: citations.0.chars Field required`——
     原因是 `citations` 被声明成了 `list[SourceOut]`，而
     `qa.citation.build_citations()` 产出的引用只有 6 个字段、没有 `chars`。

@@ -1,6 +1,6 @@
 # 基于 RAG 的工业设备知识助手
 
-项目状态：核心 RAG 问答、评测与 HTTP 服务入口均已完成；当前为**单文档**版本，提供 CLI 与 FastAPI 两种入口（HTTP 层已在 S4 阶段六完成真实验收）。
+项目状态：核心 RAG 问答、评测与 HTTP 服务入口均已完成；当前为**单文档**版本，提供 CLI 与 FastAPI 两种入口（HTTP 层已完成真实验收）。
 面向 Danfoss VLT® AutomationDrive FC 302 技术文档，构建基于 RAG 的工业设备知识问答系统，支持设备参数查询、功能解释与故障排查，并提供文件名和页码引用，方便用户回溯原始资料。对于资料不足的问题，系统按照拒答约束处理。
 
 回答里每个结论后面跟 `[Source n]`，n 对应到具体文件名与页码；资料里查不到时明确拒答，不靠模型自由发挥。
@@ -26,7 +26,7 @@
 
 ## 2. 已实现 / 未实现
 
-**已实现（有代码、有测试）**
+**已实现（有代码、有单元测试；检索质量见 §7 评测）**
 
 | 能力 | 位置 |
 |---|---|
@@ -102,7 +102,7 @@ HTTP Client ──▶ FastAPI（api/app.py 的 create_app + lifespan）
 ├── settings.py              # 配置对象 Settings：默认值、环境变量、构造即校验
 ├── errors.py                # 统一异常：ConfigError / DataError / LLMError / RerankError
 ├── logging_setup.py         # 日志一次配置 + trace_id（每次问答一个短 id）
-├── api/                     # HTTP 入口（S4）：只做协议转换，不碰检索与生成
+├── api/                     # HTTP 入口：只做协议转换，不碰检索与生成
 │   ├── app.py               # create_app(settings) + lifespan：建 Engine、关闭释放
 │   ├── main.py              # uvicorn 入口：api.main:app（--workers 1）
 │   ├── routes.py            # /ask /healthz /readyz；/ask 用应用级锁串行
@@ -136,11 +136,11 @@ HTTP Client ──▶ FastAPI（api/app.py 的 create_app + lifespan）
 │   ├── test_rrf.py / test_bm25.py / test_rerank_degrade.py
 │   ├── test_pipeline.py / test_run_cases_scoring.py
 │   ├── test_settings.py / test_errors.py / test_logging_setup.py
-│   ├── test_pipeline_module.py   # S2：Settings 注入、trace 恢复、patch 有效性
-│   ├── test_engine.py            # S3：初始化一次、资源复用、三状态生命周期
-│   ├── test_dense_retriever.py   # S3：prewarm / close 的真实 Chroma 生命周期
-│   ├── test_api.py               # S4：应用生命周期（FakeEngine + mock api_key）
-│   └── test_api_routes.py        # S4：校验/响应/错误映射/串行化/约束断言
+│   ├── test_pipeline_module.py   # Settings 注入、trace 恢复、patch 有效性
+│   ├── test_engine.py            # 初始化一次、资源复用、三状态生命周期
+│   ├── test_dense_retriever.py   # prewarm / close 的真实 Chroma 生命周期
+│   ├── test_api.py               # 应用生命周期（FakeEngine + mock api_key）
+│   └── test_api_routes.py        # 校验/响应/错误映射/串行化/约束断言
 ├── docs/
 │   ├── 架构与模块说明.md      # 每个模块解决什么问题、改哪里
 │   └── 验收报告.md           # 评测方法、指标口径、结果、限制
@@ -179,15 +179,15 @@ python eval/run_cases.py --ids Q04 N03 --modes bm25
 python eval/test_rerank_failure.py             # 故障注入（12 次）
 
 # 6. 离线自检（不需要数据、不需要 key、不联网——但依赖仍要先装好）
-python -m unittest discover -s tests -t .      # 156 项，约 14 秒（含真实 Chroma 用例）
+python -m unittest discover -s tests -t .      # 156 项，约 10 秒（含真实 Chroma 用例）
 python eval/reports/build_public_report.py     # 从已有结果重新生成公开报告
 ```
 
 > `.env.example` 只是变量清单，本项目**不加载** `.env`。请用系统环境变量或 IDE 的运行配置。
 >
 > 关于“离线”：指的是**不需要数据资产、不需要 API key、不联网**，不等于“不需要安装依赖”——
-> 先执行 `pip install -r requirements.txt`。没装依赖时 `unittest discover` 会出现
-> `ModuleNotFoundError`（例如缺 `requests` / `llama-index-*`），那是环境没准备好，不是测试失败。
+> 跑全量前先执行 `pip install -r requirements.txt`。没装依赖时，依赖相关的测试会自动
+> skip（实测收集 120 项、跳过 10 项），不会报错；但要让 156 项全部执行，依赖仍必须装好。
 
 ### 5.1 HTTP 服务（可选入口）
 
@@ -360,7 +360,7 @@ export RAG_DATA_DIR=/path/to/your/data
 6. **无自动路由**：BM25 / Hybrid 靠启动时的 `RAG_RETRIEVAL_MODE` 手选，不按请求切换。
 7. **中文提问**会让 BM25 近乎失效（倒排是英文 token），只能用 Hybrid；这一点未做多语言查询改写。
 8. **HTTP 层是单进程的**：`--workers 1` + 进程内锁，排队没有超时；没有认证、CORS、限流，不适合直接暴露到公网。
-9. **真实 HTTP 端到端已在阶段六跑通**（2026-11-22）：真实 uvicorn + 真实 Engine + 真实 LLM，`POST /ask` 的 Q04 返回 200/14 键/36 s，拒答 N01 如实回答“没找到足够信息”；接口测试里的 Engine 仍是 Fake，不代表真实 RAG 质量；高并发与大响应耗时未验证。
+9. **真实 HTTP 端到端已跑通**（2026-11-22）：真实 uvicorn + 真实 Engine + 真实 LLM，`POST /ask` 的 Q04 返回 200/14 键/36 s，拒答 N01 如实回答“没找到足够信息”；接口测试里的 Engine 仍是 Fake，不代表真实 RAG 质量；高并发与大响应耗时未验证。
 
 ---
 
